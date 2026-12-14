@@ -1,0 +1,13 @@
+aws_region      = "us-east-1"
+project_name    = "infrastructure-demo"
+environment     = "production"
+app_domain      = "app.example.com"
+route53_zone_id = "Z0123456789ABCDEFGHIJ"
+container_image = "REPLACE_WITH_ECR_REPOSITORY_URL:initial"
+
+# Adjust these for workload needs and budget.
+desired_count     = 2
+min_task_count    = 2
+max_task_count    = 6
+cpu_target_value  = 60
+log_retention_days = 30

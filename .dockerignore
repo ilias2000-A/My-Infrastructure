@@ -1,0 +1,8 @@
+.git
+.gitignore
+.terraform
+__pycache__
+*.py[cod]
+*.tfstate*
+terraform.tfvars
+*.tfplan
