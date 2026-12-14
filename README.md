@@ -85,17 +85,17 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
    
 ## Running the application locally
 
-From the repository root with Docker running:
+  From the repository root with Docker running:
 
-docker build -t infrastructure-demo.
+  docker build -t infrastructure-demo.
 
-docker run --rm -p 8000:8000 infrastructure-demo
+  docker run --rm -p 8000:8000 infrastructure-demo
 
 In a separate terminal:
-curl http://localhost:8000
+  curl http://localhost:8000
 
 Expected response: 
-{"status" : "ok"}
+  {"status" : "ok"}
 
 ## GitHub Actions deployments
 
