@@ -26,7 +26,7 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
 
 ## Configure and deploy
 
-1. Create a versioned, encrypted S3 bucket for Terraform state. The bootstrap
+1. Created a versioned, encrypted S3 bucket for Terraform state. The bootstrap
    configuration uses local state, so keep its state file secure:
 
    ```sh
@@ -38,12 +38,12 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
    cd ../..
    ```
 
-2. Copy `terraform.tfvars.example` to `terraform.tfvars`. Set `app_domain` to a
-   hostname in the hosted zone, set `route53_zone_id`, and keep `container_image`
-   pointed at the example's `:initial` tag for the first deployment. Choose the
-   AWS region and project name you want to use.
+2. Copied `terraform.tfvars.example` to `terraform.tfvars`. Set `app_domain` to a
+   hostname in the hosted zone, set `route53_zone_id`, and kept `container_image`
+   pointed at the example's `:initial` tag for the first deployment. Chose the
+   AWS region and project name i wanted to use.
 
-3. Configure the root Terraform state backend with the bucket from step 1:
+3. Configured the root Terraform state backend with the bucket from step 1:
 
    ```sh
    terraform init \
@@ -53,7 +53,7 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
      -backend-config='use_lockfile=true'
    ```
 
-   If Terraform has already been initialized locally, add `-migrate-state` to
+   Terraform has already been initialized locally, add `-migrate-state` to
    this command to migrate the state into S3.
 
 4. Create the immutable ECR repository before pushing the first image:
@@ -69,10 +69,10 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
    docker push "$REPOSITORY:initial"
    ```
 
-   Keep `REGION`, the project name, and image tag consistent with your
+   Kept `REGION`, the project name, and image tag consistent with the
    `terraform.tfvars`. The ECR repository uses immutable tags.
 
-5. Apply the full stack. ACM DNS validation can take several minutes:
+5. Applied the full stack. ACM DNS validation can take several minutes:
 
    ```sh
    terraform plan -out=tfplan
@@ -82,6 +82,17 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
 
    Terraform creates a Route 53 alias for the application after the certificate
    has been validated. Verify the resulting URL with `curl`.
+   
+## Running the application locally
+
+From the repository root with Docker running:
+
+docker build -t infrastructure-demo .
+
+docker run --rm -p 8000:8000 infrastructure-demo
+
+Expected response: 
+{"status" : "ok"}
 
 ## GitHub Actions deployments
 
@@ -109,11 +120,11 @@ Configure these GitHub Actions variables:
 | `ROUTE53_ZONE_ID` | ID of the public hosted zone |
 | `DEPLOY_ENABLED` | Set to `true` after setup; leave unset to run CI only |
 
-Set up the GitHub `production` environment to allow deployments from `main`;
-add required reviewers if deployments need manual approval. In AWS, configure
+I Set up the GitHub `production` environment to allow deployments from `main`;
+added required reviewers if deployments need manual approval. In AWS, configure
 the GitHub OIDC provider and restrict the role trust policy to this repository
 and the `production` environment (`repo:ilias2000-A/My-Infrastructure:environment:production`).
-The role needs ECR image-push access, access to the configured Terraform state
+The role needed ECR image-push access, access to the configured Terraform state
 and lock file, and permission to manage the AWS resources in this stack. The
 workflow uses short-lived OIDC credentials rather than stored AWS access keys.
 
@@ -131,7 +142,3 @@ deployment after health checks fail.
 - Terraform state contains infrastructure metadata. Keep it in the encrypted,
   versioned S3 backend and restrict access to authorized operators.
 
-This is a production-oriented baseline, not a substitute for workload-specific
-review. Before production use, pin the base image by digest, add application
-authentication and monitoring/alerting appropriate to the service, and review
-account-level controls, backup, incident response, and cost requirements.
