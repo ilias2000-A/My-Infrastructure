@@ -83,12 +83,42 @@ balancer incur ongoing charges; review the plan and AWS pricing before applying.
    Terraform creates a Route 53 alias for the application after the certificate
    has been validated. Verify the resulting URL with `curl`.
 
-## Deploying a new application version
+## GitHub Actions deployments
 
-Build and push a new, never-before-used image tag, update `container_image` in
-`terraform.tfvars` to that exact tag, then review and apply a Terraform plan.
-ECR rejects overwriting existing tags. The ECS deployment circuit breaker rolls
-back when a deployment fails its health checks.
+The workflow runs the unit tests and builds the image for pull requests and
+pushes to `main`. Once deployment is enabled, a push to `main` also publishes
+the image to ECR using the commit SHA as its immutable tag, then runs Terraform
+to update ECS. The Terraform plan and apply run in the `production` GitHub
+environment.
+
+Before enabling deployments, complete the initial setup in **Configure and
+deploy** above. The state bucket and ECR repository must exist, and Terraform
+must already be managing the stack.
+
+Configure these GitHub Actions variables:
+
+| Variable | Value |
+| --- | --- |
+| `AWS_ROLE_ARN` | ARN of the IAM role the workflow assumes with GitHub OIDC |
+| `AWS_REGION` | AWS region for the application |
+| `TF_STATE_BUCKET` | Existing S3 state bucket |
+| `TF_STATE_KEY` | Terraform state object key |
+| `TF_STATE_REGION` | Region where the state bucket was created |
+| `PROJECT_NAME` | Same project name as the Terraform stack and ECR repository |
+| `APP_DOMAIN` | Application hostname in the public hosted zone |
+| `ROUTE53_ZONE_ID` | ID of the public hosted zone |
+| `DEPLOY_ENABLED` | Set to `true` after setup; leave unset to run CI only |
+
+Set up the GitHub `production` environment to allow deployments from `main`;
+add required reviewers if deployments need manual approval. In AWS, configure
+the GitHub OIDC provider and restrict the role trust policy to this repository
+and the `production` environment (`repo:ilias2000-A/My-Infrastructure:environment:production`).
+The role needs ECR image-push access, access to the configured Terraform state
+and lock file, and permission to manage the AWS resources in this stack. The
+workflow uses short-lived OIDC credentials rather than stored AWS access keys.
+
+ECS uses the Terraform deployment circuit breaker to roll back a failed
+deployment after health checks fail.
 
 ## Security and operations
 
