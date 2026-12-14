@@ -10,6 +10,9 @@ public IP address and accept traffic only from the load balancer.
 The application returns `{"status":"ok"}` from `/` and provides `/healthz` for
 load-balancer and container health checks.
 
+See the [architecture diagram](docs/architecture.md) for request flow, network
+boundaries, and AWS service integrations.
+
 ## Requirements
 
 - Docker
